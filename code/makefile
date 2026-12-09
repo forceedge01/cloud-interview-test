@@ -1,3 +1,7 @@
+REPO_ROOT ?= $(shell git rev-parse --show-toplevel 2>/dev/null)
+AWSX_BIN ?= $(if $(REPO_ROOT),$(REPO_ROOT)/oso-infra/awsx,awsx)
+export PATH := $(dir $(AWSX_BIN)):$(PATH)
+
 serve:
 	venv/bin/python main.py
 
@@ -19,7 +23,7 @@ migration-sql:
 	venv/bin/python -m alembic -c db/alembic.ini upgrade $(FROM):$(TO) --sql
 
 ecr-login:
-	aws ecr get-login-password --region "$$AWS_REGION" | docker login --username AWS --password-stdin "$$AWS_ACCOUNT_ID.dkr.ecr.$$AWS_REGION.amazonaws.com"
+	awsx ecr get-login-password --region "$$AWS_REGION" | docker login --username AWS --password-stdin "$$AWS_ACCOUNT_ID.dkr.ecr.$$AWS_REGION.amazonaws.com"
 
 ecr-build:
 	docker build -t "$$ECR_REPO_URL:$$IMAGE_TAG" .
